@@ -6,3 +6,13 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Banco de dados local (dados de usuários e códigos de acesso)
+server_db.json
+
+# Artifacts de build e deploy
+*.zip
+temp_zip/
+
+# Arquivos de debug/teste temporários
+*.output
