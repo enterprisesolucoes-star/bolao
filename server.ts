@@ -456,6 +456,39 @@ async function startServer() {
     res.json(userBets);
   });
 
+  // Resumo de palpites de um usuário para exibição no perfil do ranking
+  app.get("/api/users/:userId/bets-summary", (req, res) => {
+    const { userId } = req.params;
+    const userBets = db.bets.filter(b => b.userId === userId);
+    const result = userBets
+      .map(bet => {
+        const match = db.matches.find(m => m.id === bet.matchId);
+        if (!match || !match.finished) return null;
+        const homeTeam = db.teams.find(t => t.name === match.homeTeam);
+        const awayTeam = db.teams.find(t => t.name === match.awayTeam);
+        return {
+          matchId: match.id,
+          date: match.date,
+          stage: match.stage,
+          group: match.group,
+          homeTeam: match.homeTeam,
+          awayTeam: match.awayTeam,
+          homeFlag: homeTeam?.flag ?? "🏳️",
+          awayFlag: awayTeam?.flag ?? "🏳️",
+          homeScore: match.homeScore,
+          awayScore: match.awayScore,
+          matchWinner: match.winner,
+          betWinner: bet.winner,
+          betHomeScore: bet.homeScore,
+          betAwayScore: bet.awayScore,
+          pointsEarned: bet.pointsEarned ?? 0,
+        };
+      })
+      .filter(Boolean)
+      .sort((a: any, b: any) => (b.date > a.date ? 1 : -1));
+    res.json(result);
+  });
+
   // Obter Palpites de todos os participantes para um jogo específico (Transparência Pública)
   app.get("/api/matches/:matchId/bets", (req, res) => {
     const { matchId } = req.params;

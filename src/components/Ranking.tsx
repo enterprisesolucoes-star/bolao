@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Award, ShieldAlert, Trophy } from "lucide-react";
 import { User } from "../types";
+import UserBetsModal from "./UserBetsModal";
 
 interface RankingProps {
   currentUser: User;
@@ -11,6 +12,7 @@ export default function Ranking({ currentUser, refreshTrigger }: RankingProps) {
   const [loading, setLoading] = useState(true);
   const [participants, setParticipants] = useState<(User & { rank: number })[]>([]);
   const [participantsCount, setParticipantsCount] = useState(0);
+  const [selectedPlayer, setSelectedPlayer] = useState<(User & { rank: number }) | null>(null);
 
   const fetchData = async () => {
     try {
@@ -118,7 +120,8 @@ export default function Ranking({ currentUser, refreshTrigger }: RankingProps) {
               )}
               <div
                 key={player.id}
-                className={`relative p-3 rounded-xl border flex items-center justify-between transition-all ${isMe ? "bg-emerald-950/20 border-emerald-500" : "bg-slate-900/40 border-slate-800"}`}
+                onClick={() => setSelectedPlayer(player)}
+                className={`relative p-3 rounded-xl border flex items-center justify-between transition-all cursor-pointer active:scale-[0.98] ${isMe ? "bg-emerald-950/20 border-emerald-500 hover:bg-emerald-950/30" : "bg-slate-900/40 border-slate-800 hover:bg-slate-800/40"}`}
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-black shrink-0 ${
@@ -176,6 +179,15 @@ export default function Ranking({ currentUser, refreshTrigger }: RankingProps) {
             );
           })}
         </div>
+      )}
+
+      {selectedPlayer && (
+        <UserBetsModal
+          userId={selectedPlayer.id}
+          userName={selectedPlayer.name}
+          userPoints={selectedPlayer.points}
+          onClose={() => setSelectedPlayer(null)}
+        />
       )}
     </div>
   );
