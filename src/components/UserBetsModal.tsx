@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { X, Target, Trophy } from "lucide-react";
+import TeamFlag from "./TeamFlag";
 
 interface BetSummaryEntry {
   matchId: string;
@@ -125,7 +126,7 @@ export default function UserBetsModal({ userId, userName, userPoints, onClose }:
                   {/* Match result */}
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-xs font-bold text-white min-w-0 flex-1">
-                      <span className="text-base leading-none shrink-0">{bet.homeFlag}</span>
+                      <TeamFlag teamName={bet.homeTeam} className="w-6 h-4 object-cover rounded-sm shadow-sm inline-block shrink-0" />
                       <span className="truncate">{bet.homeTeam}</span>
                     </span>
 
@@ -142,7 +143,7 @@ export default function UserBetsModal({ userId, userName, userPoints, onClose }:
 
                     <span className="flex items-center gap-1.5 text-xs font-bold text-white min-w-0 flex-1 justify-end">
                       <span className="truncate text-right">{bet.awayTeam}</span>
-                      <span className="text-base leading-none shrink-0">{bet.awayFlag}</span>
+                      <TeamFlag teamName={bet.awayTeam} className="w-6 h-4 object-cover rounded-sm shadow-sm inline-block shrink-0" />
                     </span>
                   </div>
                 </div>
