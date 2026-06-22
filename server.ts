@@ -1034,6 +1034,25 @@ Verifique o extrato da sua conta bancária associada à chave Pix heliomaralves@
     }
   });
 
+  // Broadcast: envia mensagem customizada para todos os participantes ativos
+  app.post("/api/admin/whatsapp-broadcast", async (req, res) => {
+    const { message } = req.body;
+    if (!message?.trim()) return res.status(400).json({ error: "Mensagem obrigatória." });
+
+    const targets = db.users.filter(u => !u.isAdmin && u.phone && u.pixConfirmed);
+    res.json({ message: `Broadcast iniciado para ${targets.length} participantes.`, total: targets.length });
+
+    for (let i = 0; i < targets.length; i++) {
+      const u = targets[i];
+      const firstName = u.name.split(" ")[0];
+      const msg = message.replace(/\{nome\}/gi, firstName).replace(/\{nome_completo\}/gi, u.name);
+      await sendWhatsAppText(u.phone, msg);
+      if (i < targets.length - 1) {
+        await new Promise(r => setTimeout(r, 8_000 + Math.random() * 7_000));
+      }
+    }
+  });
+
   // Resetar a simulação ao estado inicial limpo de testes
   app.post("/api/reset-simulation", (req, res) => {
     initDatabase();
