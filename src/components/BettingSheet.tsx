@@ -167,10 +167,23 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
 
   const handleSaveBet = async () => {
     if (!selectedMatch) return;
-    
+
     if (!predictionWinner) {
       setErrorText("A seleção do Vencedor é obrigatória!");
       return;
+    }
+
+    // Valida consistência entre placar e vencedor selecionado
+    if (predictionHomeScore !== "" && predictionAwayScore !== "") {
+      const h = Number(predictionHomeScore);
+      const a = Number(predictionAwayScore);
+      const impliedWinner = h > a ? "home" : a > h ? "away" : "draw";
+      if (impliedWinner !== predictionWinner) {
+        const impliedName = impliedWinner === "home" ? selectedMatch.homeTeam : impliedWinner === "away" ? selectedMatch.awayTeam : "Empate";
+        const selectedName = predictionWinner === "home" ? selectedMatch.homeTeam : predictionWinner === "away" ? selectedMatch.awayTeam : "Empate";
+        setErrorText(`Placar ${h}x${a} indica vitória de ${impliedName}, mas você selecionou ${selectedName}. Corrija o placar ou o vencedor.`);
+        return;
+      }
     }
 
     setSaveLoading(true);
