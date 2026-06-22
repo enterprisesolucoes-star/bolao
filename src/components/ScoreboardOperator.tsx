@@ -84,7 +84,10 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
     try {
       const res = await fetch("/api/admin/whatsapp-qrcode");
       const data = await res.json();
-      if (data.qrcode) {
+      if (data.connected) {
+        await fetchWpStatus();
+        setWpFeedback("✅ WhatsApp já está conectado!");
+      } else if (data.qrcode) {
         setWpQrCode(data.qrcode);
         startPolling(null);
       } else {

@@ -888,9 +888,39 @@ Verifique o extrato da sua conta bancária associada à chave Pix heliomaralves@
   // WhatsApp: gerar QR code
   app.get("/api/admin/whatsapp-qrcode", async (_req, res) => {
     try {
+      // 1. Verifica se já está conectado
+      const stateRes = await fetch(`${EVOLUTION_URL}/instance/connectionState/${EVOLUTION_INSTANCE}`, {
+        headers: { "apikey": EVOLUTION_KEY }
+      });
+      const stateData = await stateRes.json().catch(() => ({}));
+      if (stateData?.instance?.state === "open" || stateData?.state === "open") {
+        return res.json({ connected: true });
+      }
+
+      // 2. Se instância não existe, cria antes de conectar
+      if (stateRes.status === 404) {
+        const createRes = await fetch(`${EVOLUTION_URL}/instance/create`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": EVOLUTION_KEY },
+          body: JSON.stringify({ instanceName: EVOLUTION_INSTANCE, integration: "WHATSAPP-BAILEYS", qrcode: false }),
+        });
+        if (!createRes.ok) {
+          const err = await createRes.json().catch(() => ({}));
+          const detail = err?.response?.message?.[0] ?? err?.message ?? "";
+          if (!detail.toLowerCase().includes("already")) {
+            return res.json({ qrcode: null, message: `Erro ao criar instância: ${detail}` });
+          }
+        }
+      }
+
+      // 3. Solicita QR code
       const r = await fetch(`${EVOLUTION_URL}/instance/connect/${EVOLUTION_INSTANCE}`, {
         headers: { "apikey": EVOLUTION_KEY }
       });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        return res.json({ qrcode: null, message: err?.message || "Erro ao conectar" });
+      }
       const data = await r.json();
       const qrcode = data?.base64 ?? data?.qrcode?.base64 ?? data?.qrcode ?? null;
       if (qrcode) return res.json({ qrcode });
