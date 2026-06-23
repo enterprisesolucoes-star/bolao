@@ -930,6 +930,19 @@ Verifique o extrato da sua conta bancária associada à chave Pix heliomaralves@
     }
   });
 
+  // WhatsApp: desconectar / logout
+  app.post("/api/admin/whatsapp-logout", async (_req, res) => {
+    try {
+      await fetch(`${EVOLUTION_URL}/instance/logout/${EVOLUTION_INSTANCE}`, {
+        method: "DELETE",
+        headers: { "apikey": EVOLUTION_KEY }
+      });
+      res.json({ ok: true });
+    } catch (e) {
+      res.status(500).json({ error: "Falha ao desconectar" });
+    }
+  });
+
   // WhatsApp: disparar notificação manualmente para um jogo (com template customizado)
   app.post("/api/admin/whatsapp-notify/:matchId", async (req, res) => {
     const match = db.matches.find(m => m.id === req.params.matchId);

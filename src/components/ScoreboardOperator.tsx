@@ -28,6 +28,10 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
   const [wpQrCode, setWpQrCode] = useState<string | null>(null);
   const [wpQrLoading, setWpQrLoading] = useState(false);
   const pollRef = useRef<any>(null);
+  const [wpQrExpiry, setWpQrExpiry] = useState<number | null>(null); // timestamp em ms
+  const [wpQrSecondsLeft, setWpQrSecondsLeft] = useState<number | null>(null);
+  const qrTimerRef = useRef<any>(null);
+  const qrCountdownRef = useRef<any>(null);
 
   // Aba WhatsApp — envio
   const [wpMatches, setWpMatches] = useState<any[]>([]);
@@ -63,6 +67,13 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
     if (logsRes.ok) setWpLogs(await logsRes.json());
   }, []);
 
+  const clearQrTimer = useCallback(() => {
+    if (qrTimerRef.current) { clearTimeout(qrTimerRef.current); qrTimerRef.current = null; }
+    if (qrCountdownRef.current) { clearInterval(qrCountdownRef.current); qrCountdownRef.current = null; }
+    setWpQrExpiry(null);
+    setWpQrSecondsLeft(null);
+  }, []);
+
   const startPolling = useCallback((chip: any) => {
     if (pollRef.current) clearInterval(pollRef.current);
     pollRef.current = setInterval(async () => {
@@ -73,14 +84,16 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
       if (data.connected) {
         clearInterval(pollRef.current);
         setWpQrCode(null);
+        clearQrTimer();
         setWpFeedback("✅ WhatsApp conectado com sucesso!");
       }
     }, 5000);
-  }, []);
+  }, [clearQrTimer]);
 
-  const handleGenerateQr = async () => {
+  const doGenerateQr = useCallback(async () => {
     setWpQrLoading(true);
     setWpQrCode(null);
+    clearQrTimer();
     try {
       const res = await fetch("/api/admin/whatsapp-qrcode");
       const data = await res.json();
@@ -89,6 +102,10 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
         setWpFeedback("✅ WhatsApp já está conectado!");
       } else if (data.qrcode) {
         setWpQrCode(data.qrcode);
+        const expiry = Date.now() + 55000;
+        setWpQrExpiry(expiry);
+        // renova automaticamente quando expirar
+        qrTimerRef.current = setTimeout(() => doGenerateQr(), 55000);
         startPolling(null);
       } else {
         setWpFeedback("⚠️ " + (data.message || "Não foi possível gerar o QR code"));
@@ -98,7 +115,9 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
     } finally {
       setWpQrLoading(false);
     }
-  };
+  }, [clearQrTimer, startPolling]);
+
+  const handleGenerateQr = () => doGenerateQr();
 
   const handleWpNotify = async (matchId: string) => {
     setWpSending(matchId);
@@ -124,8 +143,22 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
       fetchWpStatus();
       fetchWpMatches();
     }
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+      if (qrTimerRef.current) clearTimeout(qrTimerRef.current);
+    };
   }, [activePanel]);
+
+  useEffect(() => {
+    if (!wpQrExpiry) { setWpQrSecondsLeft(null); return; }
+    const tick = () => {
+      const left = Math.max(0, Math.round((wpQrExpiry - Date.now()) / 1000));
+      setWpQrSecondsLeft(left);
+    };
+    tick();
+    qrCountdownRef.current = setInterval(tick, 1000);
+    return () => clearInterval(qrCountdownRef.current);
+  }, [wpQrExpiry]);
 
   // Modal de detalhes do usuário
   const [detailUser, setDetailUser] = useState<any | null>(null);
@@ -322,9 +355,22 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
                     <p className="text-sm font-black text-white truncate">{wpStatus.profileName || "WhatsApp"}</p>
                     <p className="text-[11px] text-slate-400 font-mono">+{wpStatus.phone}</p>
                   </div>
-                  <div className="flex items-center gap-1.5 text-emerald-400 shrink-0">
-                    <Wifi className="w-4 h-4" />
-                    <span className="text-[10px] font-black">Conectado</span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 text-emerald-400">
+                      <Wifi className="w-4 h-4" />
+                      <span className="text-[10px] font-black">Conectado</span>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        if (!confirm("Desconectar WhatsApp?")) return;
+                        await fetch("/api/admin/whatsapp-logout", { method: "POST" });
+                        await fetchWpStatus();
+                        setWpFeedback("🔌 WhatsApp desconectado.");
+                      }}
+                      className="text-[9px] text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                    >
+                      Desconectar
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -345,8 +391,17 @@ export default function ScoreboardOperator({ onSimulationRun, onBackToDashboard,
                       </p>
                       <div className="flex items-center gap-1.5 text-amber-400">
                         <Clock className="w-3 h-3 animate-pulse" />
-                        <span className="text-[10px] font-mono">Aguardando leitura...</span>
+                        <span className="text-[10px] font-mono">
+                          {wpQrSecondsLeft !== null && wpQrSecondsLeft > 0
+                            ? `Expira em ${wpQrSecondsLeft}s — escaneie agora`
+                            : "Aguardando leitura..."}
+                        </span>
                       </div>
+                      {wpQrSecondsLeft !== null && wpQrSecondsLeft <= 10 && wpQrSecondsLeft > 0 && (
+                        <p className="text-[10px] text-rose-400 font-bold animate-pulse text-center">
+                          ⚠️ Renovando QR code em breve...
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <button
