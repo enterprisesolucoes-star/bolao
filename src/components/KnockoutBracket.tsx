@@ -3,7 +3,7 @@ import { Check, HelpCircle, Lock, Calendar, Clock, Timer, Trophy, AlertCircle } 
 import { Match, Bet, Team } from "../types";
 import TeamFlag from "./TeamFlag";
 
-type KnockoutStage = "r32" | "r16" | "qf" | "sf" | "final";
+type KnockoutStage = "r32" | "r16" | "qf" | "sf" | "final" | "third_place";
 
 const STAGE_LABELS: Record<KnockoutStage, string> = {
   r32: "32 Avos",
@@ -11,9 +11,10 @@ const STAGE_LABELS: Record<KnockoutStage, string> = {
   qf: "Quartas",
   sf: "Semifinal",
   final: "Final",
+  third_place: "3º Lugar",
 };
 
-const STAGE_ORDER: KnockoutStage[] = ["r32", "r16", "qf", "sf", "final"];
+const STAGE_ORDER: KnockoutStage[] = ["r32", "r16", "qf", "sf", "final", "third_place"];
 
 const GRACE_MS = 10 * 60 * 1000;
 

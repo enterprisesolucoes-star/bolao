@@ -490,19 +490,9 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
         }
       </button>
 
-      {/* Tabs Fase de Grupos x Mata-mata — botões empilhados */}
+      {/* Tabs Mata-mata x Fase de Grupos — botões empilhados */}
       {!showMyPicks && (
         <div className="flex flex-col gap-2">
-          <button
-            onClick={() => setActiveStage("group")}
-            className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
-              activeStage === "group"
-                ? "bg-emerald-500 text-slate-950 font-extrabold shadow-md"
-                : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600"
-            }`}
-          >
-            ⚽ Fase de Grupos
-          </button>
           <button
             onClick={() => setActiveStage("knockout")}
             className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
@@ -512,6 +502,16 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
             }`}
           >
             🏆 Mata-Mata
+          </button>
+          <button
+            onClick={() => setActiveStage("group")}
+            className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              activeStage === "group"
+                ? "bg-emerald-500 text-slate-950 font-extrabold shadow-md"
+                : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600"
+            }`}
+          >
+            ⚽ Fase de Grupos
           </button>
         </div>
       )}

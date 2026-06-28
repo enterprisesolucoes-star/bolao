@@ -115,20 +115,53 @@ const INITIAL_MATCHES: Match[] = [
   { id: "m19", homeTeam: "Brasil", awayTeam: "Argélia", date: "2026-06-20", group: "D", stage: "group", finished: false },
   { id: "m20", homeTeam: "Alemanha", awayTeam: "Nova Zelândia", date: "2026-06-21", group: "J", stage: "group", finished: false },
 
-  // Placeholders das Fases Finais (atualizadas dinamicamente)
-  { id: "ko_r32_1", homeTeam: "Pendente (1º Grupo A)", awayTeam: "Pendente (3º Grupo C/D/E)", date: "2026-06-29", stage: "r32", finished: false },
-  { id: "ko_r32_2", homeTeam: "Pendente (1º Grupo B)", awayTeam: "Pendente (2º Grupo A)", date: "2026-06-29", stage: "r32", finished: false },
-  { id: "ko_r32_3", homeTeam: "Pendente (1º Grupo C)", awayTeam: "Pendente (2º Grupo D)", date: "2026-06-30", stage: "r32", finished: false },
-  { id: "ko_r32_4", homeTeam: "Pendente (1º Grupo D)", awayTeam: "Pendente (3º Grupo A/B/F)", date: "2026-06-30", stage: "r32", finished: false },
-  
-  { id: "ko_r16_1", homeTeam: "Vencedor r32 - 1", awayTeam: "Vencedor r32 - 2", date: "2026-07-04", stage: "r16", finished: false },
-  { id: "ko_r16_2", homeTeam: "Vencedor r32 - 3", awayTeam: "Vencedor r32 - 4", date: "2026-07-05", stage: "r16", finished: false },
-  
-  { id: "ko_qf_1", homeTeam: "Vencedor r16 - 1", awayTeam: "Vencedor r16 - 2", date: "2026-07-09", stage: "qf", finished: false },
-  
-  { id: "ko_sf_1", homeTeam: "Vencedor QF 1", awayTeam: "Vencedor QF 2", date: "2026-07-14", stage: "sf", finished: false },
-  
-  { id: "ko_final", homeTeam: "Vencedor Semifinal 1", awayTeam: "Vencedor Semifinal 2", date: "2026-07-19", stage: "final", finished: false }
+  // Dezesseis-Avos de Final (32 Avos) — 16 jogos
+  // 29/Jun
+  { id: "ko_r32_1",  homeTeam: "Pendente (1º Grupo A)", awayTeam: "Pendente (3º Grupo C/D/E)",   date: "2026-06-29", time: "13:00", stage: "r32", finished: false },
+  { id: "ko_r32_2",  homeTeam: "Pendente (1º Grupo B)", awayTeam: "Pendente (2º Grupo A)",        date: "2026-06-29", time: "16:00", stage: "r32", finished: false },
+  { id: "ko_r32_13", homeTeam: "Pendente (2º Grupo B)", awayTeam: "Pendente (2º Grupo C)",        date: "2026-06-29", time: "19:00", stage: "r32", finished: false },
+  { id: "ko_r32_14", homeTeam: "Pendente (2º Grupo F)", awayTeam: "Pendente (3º Grupo D/E/F)",    date: "2026-06-29", time: "22:00", stage: "r32", finished: false },
+  // 30/Jun
+  { id: "ko_r32_3",  homeTeam: "Pendente (1º Grupo C)", awayTeam: "Pendente (2º Grupo D)",        date: "2026-06-30", time: "13:00", stage: "r32", finished: false },
+  { id: "ko_r32_4",  homeTeam: "Pendente (1º Grupo D)", awayTeam: "Pendente (3º Grupo A/B/F)",    date: "2026-06-30", time: "16:00", stage: "r32", finished: false },
+  { id: "ko_r32_15", homeTeam: "Pendente (2º Grupo L)", awayTeam: "Pendente (3º Grupo G/H/I)",    date: "2026-06-30", time: "19:00", stage: "r32", finished: false },
+  { id: "ko_r32_16", homeTeam: "Pendente (3º Grupo J/K/L)", awayTeam: "Pendente (Melhor 3º)",     date: "2026-06-30", time: "22:00", stage: "r32", finished: false },
+  // 1/Jul
+  { id: "ko_r32_5",  homeTeam: "Pendente (1º Grupo E)", awayTeam: "Pendente (3º Grupo G/H/I)",    date: "2026-07-01", time: "13:00", stage: "r32", finished: false },
+  { id: "ko_r32_6",  homeTeam: "Pendente (1º Grupo F)", awayTeam: "Pendente (2º Grupo E)",        date: "2026-07-01", time: "16:00", stage: "r32", finished: false },
+  { id: "ko_r32_9",  homeTeam: "Pendente (1º Grupo I)", awayTeam: "Pendente (2º Grupo H)",        date: "2026-07-01", time: "19:00", stage: "r32", finished: false },
+  { id: "ko_r32_11", homeTeam: "Pendente (1º Grupo K)", awayTeam: "Pendente (2º Grupo J)",        date: "2026-07-01", time: "22:00", stage: "r32", finished: false },
+  // 2/Jul
+  { id: "ko_r32_7",  homeTeam: "Pendente (1º Grupo G)", awayTeam: "Pendente (3º Grupo J/K/L)",    date: "2026-07-02", time: "13:00", stage: "r32", finished: false },
+  { id: "ko_r32_8",  homeTeam: "Pendente (1º Grupo H)", awayTeam: "Pendente (2º Grupo G)",        date: "2026-07-02", time: "16:00", stage: "r32", finished: false },
+  { id: "ko_r32_10", homeTeam: "Pendente (1º Grupo J)", awayTeam: "Pendente (2º Grupo I)",        date: "2026-07-02", time: "19:00", stage: "r32", finished: false },
+  { id: "ko_r32_12", homeTeam: "Pendente (1º Grupo L)", awayTeam: "Pendente (2º Grupo K)",        date: "2026-07-02", time: "22:00", stage: "r32", finished: false },
+
+  // Oitavas de Final — 8 jogos
+  { id: "ko_r16_1", homeTeam: "Vencedor 32-1", awayTeam: "Vencedor 32-2",   date: "2026-07-04", time: "16:00", stage: "r16", finished: false },
+  { id: "ko_r16_2", homeTeam: "Vencedor 32-3", awayTeam: "Vencedor 32-4",   date: "2026-07-04", time: "20:00", stage: "r16", finished: false },
+  { id: "ko_r16_3", homeTeam: "Vencedor 32-5", awayTeam: "Vencedor 32-6",   date: "2026-07-05", time: "16:00", stage: "r16", finished: false },
+  { id: "ko_r16_4", homeTeam: "Vencedor 32-7", awayTeam: "Vencedor 32-8",   date: "2026-07-05", time: "20:00", stage: "r16", finished: false },
+  { id: "ko_r16_5", homeTeam: "Vencedor 32-9", awayTeam: "Vencedor 32-10",  date: "2026-07-06", time: "16:00", stage: "r16", finished: false },
+  { id: "ko_r16_6", homeTeam: "Vencedor 32-11", awayTeam: "Vencedor 32-12", date: "2026-07-06", time: "20:00", stage: "r16", finished: false },
+  { id: "ko_r16_7", homeTeam: "Vencedor 32-13", awayTeam: "Vencedor 32-14", date: "2026-07-07", time: "16:00", stage: "r16", finished: false },
+  { id: "ko_r16_8", homeTeam: "Vencedor 32-15", awayTeam: "Vencedor 32-16", date: "2026-07-07", time: "20:00", stage: "r16", finished: false },
+
+  // Quartas de Final — 4 jogos
+  { id: "ko_qf_1", homeTeam: "Vencedor Oitavas 1", awayTeam: "Vencedor Oitavas 2", date: "2026-07-09", time: "16:00", stage: "qf", finished: false },
+  { id: "ko_qf_2", homeTeam: "Vencedor Oitavas 3", awayTeam: "Vencedor Oitavas 4", date: "2026-07-09", time: "20:00", stage: "qf", finished: false },
+  { id: "ko_qf_3", homeTeam: "Vencedor Oitavas 5", awayTeam: "Vencedor Oitavas 6", date: "2026-07-10", time: "20:00", stage: "qf", finished: false },
+  { id: "ko_qf_4", homeTeam: "Vencedor Oitavas 7", awayTeam: "Vencedor Oitavas 8", date: "2026-07-11", time: "20:00", stage: "qf", finished: false },
+
+  // Semifinais — 2 jogos
+  { id: "ko_sf_1", homeTeam: "Vencedor Quartas 1", awayTeam: "Vencedor Quartas 2", date: "2026-07-14", time: "21:00", stage: "sf", finished: false },
+  { id: "ko_sf_2", homeTeam: "Vencedor Quartas 3", awayTeam: "Vencedor Quartas 4", date: "2026-07-15", time: "21:00", stage: "sf", finished: false },
+
+  // Disputa de 3º Lugar
+  { id: "ko_third_place", homeTeam: "Perdedor Semifinal 1", awayTeam: "Perdedor Semifinal 2", date: "2026-07-18", time: "17:00", stage: "third_place", finished: false },
+
+  // Grande Final
+  { id: "ko_final", homeTeam: "Vencedor Semifinal 1", awayTeam: "Vencedor Semifinal 2", date: "2026-07-19", time: "17:00", stage: "final", finished: false }
 ];
 
 // Clientes simulados com pontuação para tornar o painel realístico
@@ -372,6 +405,27 @@ function ensureAccessCodes() {
 
 // Carregar database
 loadDatabase();
+
+// Injeta jogos novos que não existiam na DB persistida (migração automática)
+function mergeNewMatches() {
+  const existingIds = new Set(db.matches.map(m => m.id));
+  const toAdd = INITIAL_MATCHES.filter(m => !existingIds.has(m.id));
+  if (toAdd.length > 0) {
+    db.matches.push(...toAdd);
+    console.log(`Migração: ${toAdd.length} novo(s) jogo(s) adicionado(s).`);
+    saveDatabase();
+  }
+  // Garante que jogos existentes do mata-mata tenham horário
+  for (const src of INITIAL_MATCHES) {
+    if (src.stage !== "group" && src.time) {
+      const dest = db.matches.find(m => m.id === src.id);
+      if (dest && !dest.time) {
+        dest.time = src.time;
+      }
+    }
+  }
+}
+mergeNewMatches();
 
 async function startServer() {
   const app = express();
@@ -807,35 +861,63 @@ Verifique o extrato da sua conta bancária associada à chave Pix heliomaralves@
       match.winner = "draw";
     }
 
-    // Lógica para avançar automaticamente as equipes conforme as fases vão se encerrando
-    // Se o jogo finalizado for uma das fases finais, vamos propagar os classificados
+    // Propaga automaticamente o vencedor para a próxima fase do mata-mata
     if (match.id.startsWith("ko_")) {
-      // Avança a equipe vencedora do mata-mata
-      const matchWinnerName = match.winner === "home" ? match.homeTeam : match.awayTeam;
-      
-      if (match.id === "ko_r32_1") {
-        const nextMatch = db.matches.find(m => m.id === "ko_r16_1");
-        if (nextMatch) nextMatch.homeTeam = matchWinnerName;
-      } else if (match.id === "ko_r32_2") {
-        const nextMatch = db.matches.find(m => m.id === "ko_r16_1");
-        if (nextMatch) nextMatch.awayTeam = matchWinnerName;
-      } else if (match.id === "ko_r32_3") {
-        const nextMatch = db.matches.find(m => m.id === "ko_r16_2");
-        if (nextMatch) nextMatch.homeTeam = matchWinnerName;
-      } else if (match.id === "ko_r32_4") {
-        const nextMatch = db.matches.find(m => m.id === "ko_r16_2");
-        if (nextMatch) nextMatch.awayTeam = matchWinnerName;
-      } else if (match.id === "ko_r16_1") {
-        const nextMatch = db.matches.find(m => m.id === "ko_qf_1");
-        if (nextMatch) nextMatch.homeTeam = matchWinnerName;
-      } else if (match.id === "ko_r16_2") {
-        const nextMatch = db.matches.find(m => m.id === "ko_qf_1");
-        if (nextMatch) nextMatch.awayTeam = matchWinnerName;
-      } else if (match.id === "ko_qf_1") {
-        const nextMatch = db.matches.find(m => m.id === "ko_sf_1");
-        if (nextMatch) nextMatch.homeTeam = matchWinnerName;
+      const winnerName = match.winner === "home" ? match.homeTeam : match.awayTeam;
+      const loserName  = match.winner === "home" ? match.awayTeam : match.homeTeam;
+
+      // Mapa completo: jogo atual → próximo jogo + slot (home/away)
+      const BRACKET_MAP: Record<string, { nextId: string; slot: "homeTeam" | "awayTeam" }> = {
+        // 32 Avos → Oitavas
+        "ko_r32_1":  { nextId: "ko_r16_1", slot: "homeTeam" },
+        "ko_r32_2":  { nextId: "ko_r16_1", slot: "awayTeam" },
+        "ko_r32_3":  { nextId: "ko_r16_2", slot: "homeTeam" },
+        "ko_r32_4":  { nextId: "ko_r16_2", slot: "awayTeam" },
+        "ko_r32_5":  { nextId: "ko_r16_3", slot: "homeTeam" },
+        "ko_r32_6":  { nextId: "ko_r16_3", slot: "awayTeam" },
+        "ko_r32_7":  { nextId: "ko_r16_4", slot: "homeTeam" },
+        "ko_r32_8":  { nextId: "ko_r16_4", slot: "awayTeam" },
+        "ko_r32_9":  { nextId: "ko_r16_5", slot: "homeTeam" },
+        "ko_r32_10": { nextId: "ko_r16_5", slot: "awayTeam" },
+        "ko_r32_11": { nextId: "ko_r16_6", slot: "homeTeam" },
+        "ko_r32_12": { nextId: "ko_r16_6", slot: "awayTeam" },
+        "ko_r32_13": { nextId: "ko_r16_7", slot: "homeTeam" },
+        "ko_r32_14": { nextId: "ko_r16_7", slot: "awayTeam" },
+        "ko_r32_15": { nextId: "ko_r16_8", slot: "homeTeam" },
+        "ko_r32_16": { nextId: "ko_r16_8", slot: "awayTeam" },
+        // Oitavas → Quartas
+        "ko_r16_1": { nextId: "ko_qf_1", slot: "homeTeam" },
+        "ko_r16_2": { nextId: "ko_qf_1", slot: "awayTeam" },
+        "ko_r16_3": { nextId: "ko_qf_2", slot: "homeTeam" },
+        "ko_r16_4": { nextId: "ko_qf_2", slot: "awayTeam" },
+        "ko_r16_5": { nextId: "ko_qf_3", slot: "homeTeam" },
+        "ko_r16_6": { nextId: "ko_qf_3", slot: "awayTeam" },
+        "ko_r16_7": { nextId: "ko_qf_4", slot: "homeTeam" },
+        "ko_r16_8": { nextId: "ko_qf_4", slot: "awayTeam" },
+        // Quartas → Semifinais
+        "ko_qf_1": { nextId: "ko_sf_1", slot: "homeTeam" },
+        "ko_qf_2": { nextId: "ko_sf_1", slot: "awayTeam" },
+        "ko_qf_3": { nextId: "ko_sf_2", slot: "homeTeam" },
+        "ko_qf_4": { nextId: "ko_sf_2", slot: "awayTeam" },
+        // Semifinais → Final
+        "ko_sf_1": { nextId: "ko_final", slot: "homeTeam" },
+        "ko_sf_2": { nextId: "ko_final", slot: "awayTeam" },
+      };
+
+      const next = BRACKET_MAP[match.id];
+      if (next) {
+        const nextMatch = db.matches.find(m => m.id === next.nextId);
+        if (nextMatch) nextMatch[next.slot] = winnerName;
       }
-      // E assim vai... (A Copa terá 104 jogos, para demonstração simulamos esta árvore principal rápida)
+
+      // Perdedores das semifinais vão para a disputa de 3º lugar
+      if (match.id === "ko_sf_1") {
+        const tp = db.matches.find(m => m.id === "ko_third_place");
+        if (tp) tp.homeTeam = loserName;
+      } else if (match.id === "ko_sf_2") {
+        const tp = db.matches.find(m => m.id === "ko_third_place");
+        if (tp) tp.awayTeam = loserName;
+      }
     }
 
     recalculateAllScores();
