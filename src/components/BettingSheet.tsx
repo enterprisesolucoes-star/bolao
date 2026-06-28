@@ -501,7 +501,7 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
                 : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600"
             }`}
           >
-            🏆 Mata-Mata
+            🏆 Mata-Mata (16 Avos)
           </button>
           <button
             onClick={() => setActiveStage("group")}
@@ -618,7 +618,7 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
         </div>
       ) : activeStage === "knockout" ? (
         /* ── VIEW MATA-MATA: Bracket por fase ── */
-        <div ref={matchListRef} className="max-h-[600px] overflow-y-auto pr-1">
+        <div ref={matchListRef}>
           <KnockoutBracket
             matches={filteredMatches}
             userBets={userBets}

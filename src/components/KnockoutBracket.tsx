@@ -55,8 +55,8 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
   const [activeStage, setActiveStage] = useState<KnockoutStage>(defaultStage);
 
   const stageMatches = matches
-    .filter(m => m.stage === activeStage)
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .filter(m => m.stage === activeStage && !m.finished)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
 
   const isPending = (teamName: string) =>
     teamName.startsWith("Pendente") || teamName.startsWith("Vencedor") || teamName.startsWith("Perdedor");
@@ -143,29 +143,16 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
                         : "border-slate-700 hover:border-amber-500/40 active:scale-98 cursor-pointer"
               }`}
             >
-              {/* Meta: data + fase */}
-              <div className="flex justify-between items-center text-[10px] font-mono text-slate-400">
-                <span className="flex items-center gap-2">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-amber-400" />
-                    {match.date.split("-").reverse().join("/")}
-                  </span>
-                  {match.time && (
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-slate-500" />
-                      {match.time}
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded border text-[9px] font-bold uppercase tracking-wide ${
-                    activeStage === "final"
-                      ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/30"
-                      : "bg-amber-500/10 text-amber-500 border-amber-500/30"
-                  }`}
-                >
-                  {STAGE_LABELS[activeStage]}
-                </span>
+              {/* Meta: data + horário */}
+              <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+                <Calendar className="w-3 h-3 text-amber-400" />
+                <span>{match.date.split("-").reverse().join("/")}</span>
+                {match.time && (
+                  <>
+                    <Clock className="w-3 h-3 text-slate-500" />
+                    <span>{match.time}</span>
+                  </>
+                )}
               </div>
 
               {/* Confronto principal — bandeiras grandes */}
