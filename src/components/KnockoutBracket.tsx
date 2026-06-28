@@ -126,7 +126,7 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
           return (
             <div
               key={match.id}
-              onClick={() => !isLocked && onOpenBet(match)}
+              onClick={() => !isLocked && !homePending && !awayPending && onOpenBet(match)}
               className={`glass-panel rounded-2xl border p-4 transition-all flex flex-col gap-3 relative overflow-hidden ${
                 activeStage === "final"
                   ? "border-yellow-500/30 bg-yellow-500/3"
@@ -328,7 +328,7 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
                   <span className="text-slate-500 font-bold text-[11px]">Palpites encerrados</span>
                 </div>
               )}
-              {status === "upcoming" && !userBet && (
+              {status === "upcoming" && !userBet && !homePending && !awayPending && (
                 <div className="border-t border-slate-800/60 pt-2">
                   <span className="text-amber-500 flex items-center gap-1 font-semibold animate-pulse text-[11px]">
                     <HelpCircle className="w-3.5 h-3.5" />
