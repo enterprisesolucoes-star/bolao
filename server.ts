@@ -408,7 +408,7 @@ function ensureAccessCodes() {
 // Carregar database
 loadDatabase();
 
-// Injeta jogos novos e sincroniza times/datas do mata-mata com INITIAL_MATCHES
+// Injeta jogos novos e corrige dados do mata-mata na DB de produção
 function mergeNewMatches() {
   let changed = false;
 
@@ -421,18 +421,41 @@ function mergeNewMatches() {
     changed = true;
   }
 
-  // 2. Para jogos do mata-mata ainda não finalizados, sincroniza times, data e horário
+  // 2. Sincroniza TODOS os jogos do mata-mata com INITIAL_MATCHES
   for (const src of INITIAL_MATCHES) {
     if (src.stage === "group") continue;
     const dest = db.matches.find(m => m.id === src.id);
-    if (!dest || dest.finished) continue;
-    if (dest.homeTeam !== src.homeTeam || dest.awayTeam !== src.awayTeam ||
-        dest.date !== src.date || dest.time !== src.time) {
-      dest.homeTeam = src.homeTeam;
-      dest.awayTeam = src.awayTeam;
-      dest.date = src.date;
-      dest.time = src.time;
-      changed = true;
+    if (!dest) continue;
+
+    if (src.stage === "r32") {
+      // Se os times no banco são diferentes dos reais, o resultado registrado é de um jogo errado — resetar tudo
+      if (dest.homeTeam !== src.homeTeam || dest.awayTeam !== src.awayTeam) {
+        dest.homeTeam = src.homeTeam;
+        dest.awayTeam = src.awayTeam;
+        dest.date = src.date;
+        if (src.time) dest.time = src.time;
+        dest.finished = false;
+        dest.homeScore = undefined;
+        dest.awayScore = undefined;
+        dest.winner = undefined;
+        changed = true;
+        console.log(`Migração: reset ${src.id} (${src.homeTeam} vs ${src.awayTeam})`);
+      } else if (dest.date !== src.date || dest.time !== src.time) {
+        dest.date = src.date;
+        if (src.time) dest.time = src.time;
+        changed = true;
+      }
+    } else {
+      // r16, qf, sf, final, third_place: resetar nomes de times para placeholder
+      // (a progressão do bracket pode ter propagado times errados)
+      if (!dest.homeTeam.startsWith("Vencedor") && !dest.homeTeam.startsWith("Perdedor")) {
+        dest.homeTeam = src.homeTeam;
+        changed = true;
+      }
+      if (!dest.awayTeam.startsWith("Vencedor") && !dest.awayTeam.startsWith("Perdedor")) {
+        dest.awayTeam = src.awayTeam;
+        changed = true;
+      }
     }
   }
 

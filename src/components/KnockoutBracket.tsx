@@ -55,7 +55,7 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
   const [activeStage, setActiveStage] = useState<KnockoutStage>(defaultStage);
 
   const stageMatches = matches
-    .filter(m => m.stage === activeStage && !m.finished)
+    .filter(m => m.stage === activeStage)
     .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
 
   const isPending = (teamName: string) =>
