@@ -6,7 +6,7 @@ import TeamFlag from "./TeamFlag";
 type KnockoutStage = "r32" | "r16" | "qf" | "sf" | "final" | "third_place";
 
 const STAGE_LABELS: Record<KnockoutStage, string> = {
-  r32: "32 Avos",
+  r32: "16 Avos",
   r16: "Oitavas",
   qf: "Quartas",
   sf: "Semifinal",
@@ -59,16 +59,18 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const isPending = (teamName: string) =>
-    teamName.startsWith("Pendente") || teamName.startsWith("Vencedor");
+    teamName.startsWith("Pendente") || teamName.startsWith("Vencedor") || teamName.startsWith("Perdedor");
 
   return (
     <div className="space-y-4">
       {/* Pills de navegação por fase */}
       <div className="flex gap-1.5 overflow-x-auto pb-1 flex-nowrap scrollbar-none">
         {STAGE_ORDER.map(stage => {
-          const hasMatches = matches.some(m => m.stage === stage);
-          if (!hasMatches) return null;
-          const hasOpen = matches.filter(m => m.stage === stage).some(m => !m.finished);
+          // Só exibe a fase se houver pelo menos um jogo com times reais definidos
+          const stageMatchList = matches.filter(m => m.stage === stage);
+          const hasRealMatch = stageMatchList.some(m => !isPending(m.homeTeam) && !isPending(m.awayTeam));
+          if (!hasRealMatch) return null;
+          const hasOpen = stageMatchList.some(m => !m.finished);
           return (
             <button
               key={stage}

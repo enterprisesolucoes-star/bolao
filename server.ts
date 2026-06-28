@@ -115,27 +115,29 @@ const INITIAL_MATCHES: Match[] = [
   { id: "m19", homeTeam: "Brasil", awayTeam: "Argélia", date: "2026-06-20", group: "D", stage: "group", finished: false },
   { id: "m20", homeTeam: "Alemanha", awayTeam: "Nova Zelândia", date: "2026-06-21", group: "J", stage: "group", finished: false },
 
-  // Dezesseis-Avos de Final (32 Avos) — 16 jogos
+  // 16-Avos de Final — 16 jogos (calendário oficial Copa 2026)
+  // 28/Jun
+  { id: "ko_r32_1",  homeTeam: "África do Sul",           awayTeam: "Canadá",                     date: "2026-06-28", time: "16:00", stage: "r32", finished: false },
   // 29/Jun
-  { id: "ko_r32_1",  homeTeam: "Pendente (1º Grupo A)", awayTeam: "Pendente (3º Grupo C/D/E)",   date: "2026-06-29", time: "13:00", stage: "r32", finished: false },
-  { id: "ko_r32_2",  homeTeam: "Pendente (1º Grupo B)", awayTeam: "Pendente (2º Grupo A)",        date: "2026-06-29", time: "16:00", stage: "r32", finished: false },
-  { id: "ko_r32_13", homeTeam: "Pendente (2º Grupo B)", awayTeam: "Pendente (2º Grupo C)",        date: "2026-06-29", time: "19:00", stage: "r32", finished: false },
-  { id: "ko_r32_14", homeTeam: "Pendente (2º Grupo F)", awayTeam: "Pendente (3º Grupo D/E/F)",    date: "2026-06-29", time: "22:00", stage: "r32", finished: false },
+  { id: "ko_r32_2",  homeTeam: "Brasil",                  awayTeam: "Japão",                      date: "2026-06-29", time: "14:00", stage: "r32", finished: false },
+  { id: "ko_r32_3",  homeTeam: "Alemanha",                awayTeam: "Paraguai",                   date: "2026-06-29", time: "17:30", stage: "r32", finished: false },
+  { id: "ko_r32_4",  homeTeam: "Holanda",                 awayTeam: "Marrocos",                   date: "2026-06-29", time: "22:00", stage: "r32", finished: false },
   // 30/Jun
-  { id: "ko_r32_3",  homeTeam: "Pendente (1º Grupo C)", awayTeam: "Pendente (2º Grupo D)",        date: "2026-06-30", time: "13:00", stage: "r32", finished: false },
-  { id: "ko_r32_4",  homeTeam: "Pendente (1º Grupo D)", awayTeam: "Pendente (3º Grupo A/B/F)",    date: "2026-06-30", time: "16:00", stage: "r32", finished: false },
-  { id: "ko_r32_15", homeTeam: "Pendente (2º Grupo L)", awayTeam: "Pendente (3º Grupo G/H/I)",    date: "2026-06-30", time: "19:00", stage: "r32", finished: false },
-  { id: "ko_r32_16", homeTeam: "Pendente (3º Grupo J/K/L)", awayTeam: "Pendente (Melhor 3º)",     date: "2026-06-30", time: "22:00", stage: "r32", finished: false },
+  { id: "ko_r32_5",  homeTeam: "Costa do Marfim",         awayTeam: "Noruega",                    date: "2026-06-30", time: "14:00", stage: "r32", finished: false },
+  { id: "ko_r32_6",  homeTeam: "França",                  awayTeam: "Suécia",                     date: "2026-06-30", time: "18:00", stage: "r32", finished: false },
+  { id: "ko_r32_7",  homeTeam: "México",                  awayTeam: "Equador",                    date: "2026-06-30", time: "22:00", stage: "r32", finished: false },
   // 1/Jul
-  { id: "ko_r32_5",  homeTeam: "Pendente (1º Grupo E)", awayTeam: "Pendente (3º Grupo G/H/I)",    date: "2026-07-01", time: "13:00", stage: "r32", finished: false },
-  { id: "ko_r32_6",  homeTeam: "Pendente (1º Grupo F)", awayTeam: "Pendente (2º Grupo E)",        date: "2026-07-01", time: "16:00", stage: "r32", finished: false },
-  { id: "ko_r32_9",  homeTeam: "Pendente (1º Grupo I)", awayTeam: "Pendente (2º Grupo H)",        date: "2026-07-01", time: "19:00", stage: "r32", finished: false },
-  { id: "ko_r32_11", homeTeam: "Pendente (1º Grupo K)", awayTeam: "Pendente (2º Grupo J)",        date: "2026-07-01", time: "22:00", stage: "r32", finished: false },
+  { id: "ko_r32_8",  homeTeam: "Inglaterra",              awayTeam: "RD Congo",                   date: "2026-07-01", time: "13:00", stage: "r32", finished: false },
+  { id: "ko_r32_9",  homeTeam: "Bélgica",                 awayTeam: "Senegal",                    date: "2026-07-01", time: "17:00", stage: "r32", finished: false },
+  { id: "ko_r32_10", homeTeam: "Estados Unidos",          awayTeam: "Bósnia e Herzegovina",       date: "2026-07-01", time: "21:00", stage: "r32", finished: false },
   // 2/Jul
-  { id: "ko_r32_7",  homeTeam: "Pendente (1º Grupo G)", awayTeam: "Pendente (3º Grupo J/K/L)",    date: "2026-07-02", time: "13:00", stage: "r32", finished: false },
-  { id: "ko_r32_8",  homeTeam: "Pendente (1º Grupo H)", awayTeam: "Pendente (2º Grupo G)",        date: "2026-07-02", time: "16:00", stage: "r32", finished: false },
-  { id: "ko_r32_10", homeTeam: "Pendente (1º Grupo J)", awayTeam: "Pendente (2º Grupo I)",        date: "2026-07-02", time: "19:00", stage: "r32", finished: false },
-  { id: "ko_r32_12", homeTeam: "Pendente (1º Grupo L)", awayTeam: "Pendente (2º Grupo K)",        date: "2026-07-02", time: "22:00", stage: "r32", finished: false },
+  { id: "ko_r32_11", homeTeam: "Espanha",                 awayTeam: "Áustria",                    date: "2026-07-02", time: "16:00", stage: "r32", finished: false },
+  { id: "ko_r32_12", homeTeam: "Portugal",                awayTeam: "Croácia",                    date: "2026-07-02", time: "20:00", stage: "r32", finished: false },
+  // 3/Jul
+  { id: "ko_r32_13", homeTeam: "Suíça",                   awayTeam: "Argélia",                    date: "2026-07-03", time: "00:00", stage: "r32", finished: false },
+  { id: "ko_r32_14", homeTeam: "Austrália",               awayTeam: "Egito",                      date: "2026-07-03", time: "15:00", stage: "r32", finished: false },
+  { id: "ko_r32_15", homeTeam: "Argentina",               awayTeam: "Cabo Verde",                 date: "2026-07-03", time: "19:00", stage: "r32", finished: false },
+  { id: "ko_r32_16", homeTeam: "Colômbia",                awayTeam: "Gana",                       date: "2026-07-03", time: "22:30", stage: "r32", finished: false },
 
   // Oitavas de Final — 8 jogos
   { id: "ko_r16_1", homeTeam: "Vencedor 32-1", awayTeam: "Vencedor 32-2",   date: "2026-07-04", time: "16:00", stage: "r16", finished: false },
@@ -406,24 +408,35 @@ function ensureAccessCodes() {
 // Carregar database
 loadDatabase();
 
-// Injeta jogos novos que não existiam na DB persistida (migração automática)
+// Injeta jogos novos e sincroniza times/datas do mata-mata com INITIAL_MATCHES
 function mergeNewMatches() {
+  let changed = false;
+
+  // 1. Adiciona jogos que não existiam no banco
   const existingIds = new Set(db.matches.map(m => m.id));
   const toAdd = INITIAL_MATCHES.filter(m => !existingIds.has(m.id));
   if (toAdd.length > 0) {
     db.matches.push(...toAdd);
     console.log(`Migração: ${toAdd.length} novo(s) jogo(s) adicionado(s).`);
-    saveDatabase();
+    changed = true;
   }
-  // Garante que jogos existentes do mata-mata tenham horário
+
+  // 2. Para jogos do mata-mata ainda não finalizados, sincroniza times, data e horário
   for (const src of INITIAL_MATCHES) {
-    if (src.stage !== "group" && src.time) {
-      const dest = db.matches.find(m => m.id === src.id);
-      if (dest && !dest.time) {
-        dest.time = src.time;
-      }
+    if (src.stage === "group") continue;
+    const dest = db.matches.find(m => m.id === src.id);
+    if (!dest || dest.finished) continue;
+    if (dest.homeTeam !== src.homeTeam || dest.awayTeam !== src.awayTeam ||
+        dest.date !== src.date || dest.time !== src.time) {
+      dest.homeTeam = src.homeTeam;
+      dest.awayTeam = src.awayTeam;
+      dest.date = src.date;
+      dest.time = src.time;
+      changed = true;
     }
   }
+
+  if (changed) saveDatabase();
 }
 mergeNewMatches();
 

@@ -35,7 +35,7 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
   const [matches, setMatches] = useState<Match[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [userBets, setUserBets] = useState<Bet[]>([]);
-  const [activeStage, setActiveStage] = useState<"group" | "knockout">("group");
+  const [activeStage, setActiveStage] = useState<"group" | "knockout">("knockout");
   const [nowMs, setNowMs] = useState(Date.now());
 
   // Relógio reativo — atualiza a cada segundo para o countdown

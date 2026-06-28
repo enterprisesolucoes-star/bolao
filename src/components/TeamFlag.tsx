@@ -9,7 +9,7 @@ interface TeamFlagProps {
 // Nome em português → código ISO 3166-1 alpha-2 (flagcdn)
 const NAME_TO_ISO: Record<string, string> = {
   "México": "mx", "República Tcheca": "cz", "Coreia do Sul": "kr", "África do Sul": "za",
-  "Canadá": "ca", "Bósnia-Herzegovina": "ba", "Suíça": "ch", "Catar": "qa",
+  "Canadá": "ca", "Bósnia-Herzegovina": "ba", "Bósnia e Herzegovina": "ba", "Suíça": "ch", "Catar": "qa",
   "Brasil": "br", "Escócia": "gb-sct", "Haiti": "ht", "Marrocos": "ma",
   "Paraguai": "py", "Turquia": "tr", "Austrália": "au", "Estados Unidos": "us",
   "Equador": "ec", "Alemanha": "de", "Costa do Marfim": "ci", "Curaçao": "cw",
@@ -62,6 +62,7 @@ export default function TeamFlag({
     !teamName ||
     teamName.startsWith("Pendente") ||
     teamName.startsWith("Vencedor") ||
+    teamName.startsWith("Perdedor") ||
     teamName.toLowerCase().includes("selecione")
   ) {
     return <span className="text-sm shrink-0 select-none">🏆</span>;
