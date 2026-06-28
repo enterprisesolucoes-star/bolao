@@ -1,20 +1,7 @@
-import React, { useState } from "react";
-import { Check, HelpCircle, Lock, Calendar, Clock, Timer, Trophy, AlertCircle } from "lucide-react";
+import React from "react";
+import { Check, HelpCircle, Lock, Calendar, Clock, Timer, AlertCircle } from "lucide-react";
 import { Match, Bet, Team } from "../types";
 import TeamFlag from "./TeamFlag";
-
-type KnockoutStage = "r32" | "r16" | "qf" | "sf" | "final" | "third_place";
-
-const STAGE_LABELS: Record<KnockoutStage, string> = {
-  r32: "16 Avos",
-  r16: "Oitavas",
-  qf: "Quartas",
-  sf: "Semifinal",
-  final: "Final",
-  third_place: "3º Lugar",
-};
-
-const STAGE_ORDER: KnockoutStage[] = ["r32", "r16", "qf", "sf", "final", "third_place"];
 
 const GRACE_MS = 10 * 60 * 1000;
 
@@ -44,18 +31,8 @@ interface KnockoutBracketProps {
 }
 
 export default function KnockoutBracket({ matches, userBets, teams: _teams, nowMs, onOpenBet }: KnockoutBracketProps) {
-  const defaultStage = (): KnockoutStage => {
-    for (const stage of STAGE_ORDER) {
-      const stageMatches = matches.filter(m => m.stage === stage);
-      if (stageMatches.some(m => !m.finished)) return stage;
-    }
-    return "final";
-  };
-
-  const [activeStage, setActiveStage] = useState<KnockoutStage>(defaultStage);
-
   const stageMatches = matches
-    .filter(m => m.stage === activeStage)
+    .filter(m => m.stage === "r32" && !m.finished)
     .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
 
   const isPending = (teamName: string) =>
@@ -63,48 +40,13 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
 
   return (
     <div className="space-y-4">
-      {/* Pills de navegação por fase */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 flex-nowrap scrollbar-none">
-        {STAGE_ORDER.map(stage => {
-          // Só exibe a fase se houver pelo menos um jogo com times reais definidos
-          const stageMatchList = matches.filter(m => m.stage === stage);
-          const hasRealMatch = stageMatchList.some(m => !isPending(m.homeTeam) && !isPending(m.awayTeam));
-          if (!hasRealMatch) return null;
-          const hasOpen = stageMatchList.some(m => !m.finished);
-          return (
-            <button
-              key={stage}
-              onClick={() => setActiveStage(stage)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-lg text-[10px] font-bold font-mono transition-all cursor-pointer flex items-center gap-1 ${
-                activeStage === stage
-                  ? "bg-amber-500 text-slate-950 font-black shadow"
-                  : "bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600"
-              }`}
-            >
-              {stage === "final" && <Trophy className="w-3 h-3" />}
-              {STAGE_LABELS[stage]}
-              {hasOpen && activeStage !== stage && (
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 inline-block" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
       {/* Título da fase */}
       <div className="flex items-center gap-2 px-1">
-        {activeStage === "final" ? (
-          <Trophy className="w-4 h-4 text-yellow-500" />
-        ) : (
-          <span className="w-4 h-4 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-[9px] font-black text-amber-400">
-            {stageMatches.length}
-          </span>
-        )}
+        <span className="w-4 h-4 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-[9px] font-black text-amber-400">
+          {stageMatches.length}
+        </span>
         <span className="text-xs font-extrabold uppercase tracking-wide text-amber-400">
-          {STAGE_LABELS[activeStage]}
-          {activeStage === "final"
-            ? " — Grande Decisão"
-            : ` · ${stageMatches.length} confronto${stageMatches.length !== 1 ? "s" : ""}`}
+          16 Avos · {stageMatches.length} confronto{stageMatches.length !== 1 ? "s" : ""}
         </span>
       </div>
 
@@ -130,17 +72,13 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
               key={match.id}
               onClick={() => !isLocked && !homePending && !awayPending && onOpenBet(match)}
               className={`glass-panel rounded-2xl border p-4 transition-all flex flex-col gap-3 relative overflow-hidden ${
-                activeStage === "final"
-                  ? "border-yellow-500/30 bg-yellow-500/3"
-                  : status === "finished"
-                    ? "border-slate-800/80 opacity-75"
-                    : status === "locked"
-                      ? "border-slate-800/80 opacity-80"
-                      : status === "grace"
-                        ? isUrgent
-                          ? "border-rose-500/50 bg-rose-500/5 cursor-pointer"
-                          : "border-amber-500/40 bg-amber-500/5 cursor-pointer"
-                        : "border-slate-700 hover:border-amber-500/40 active:scale-98 cursor-pointer"
+                status === "locked"
+                  ? "border-slate-800/80 opacity-80"
+                  : status === "grace"
+                    ? isUrgent
+                      ? "border-rose-500/50 bg-rose-500/5 cursor-pointer"
+                      : "border-amber-500/40 bg-amber-500/5 cursor-pointer"
+                    : "border-slate-700 hover:border-amber-500/40 active:scale-98 cursor-pointer"
               }`}
             >
               {/* Meta: data + horário */}
@@ -221,9 +159,6 @@ export default function KnockoutBracket({ matches, userBets, teams: _teams, nowM
                     </div>
                   ) : (
                     <span className="text-sm font-black text-slate-500 tracking-widest">×</span>
-                  )}
-                  {activeStage === "final" && !match.finished && (
-                    <Trophy className="w-4 h-4 text-yellow-500/50 mt-1" />
                   )}
                 </div>
 

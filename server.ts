@@ -428,23 +428,16 @@ function mergeNewMatches() {
     if (!dest) continue;
 
     if (src.stage === "r32") {
-      // Se os times no banco são diferentes dos reais, o resultado registrado é de um jogo errado — resetar tudo
-      if (dest.homeTeam !== src.homeTeam || dest.awayTeam !== src.awayTeam) {
-        dest.homeTeam = src.homeTeam;
-        dest.awayTeam = src.awayTeam;
-        dest.date = src.date;
-        if (src.time) dest.time = src.time;
-        dest.finished = false;
-        dest.homeScore = undefined;
-        dest.awayScore = undefined;
-        dest.winner = undefined;
-        changed = true;
-        console.log(`Migração: reset ${src.id} (${src.homeTeam} vs ${src.awayTeam})`);
-      } else if (dest.date !== src.date || dest.time !== src.time) {
-        dest.date = src.date;
-        if (src.time) dest.time = src.time;
-        changed = true;
-      }
+      // Reset incondicional: garante times, data, hora e placar corretos para todos os 16-avos
+      dest.homeTeam = src.homeTeam;
+      dest.awayTeam = src.awayTeam;
+      dest.date = src.date;
+      if (src.time) dest.time = src.time;
+      dest.finished = false;
+      dest.homeScore = undefined;
+      dest.awayScore = undefined;
+      dest.winner = undefined;
+      changed = true;
     } else {
       // r16, qf, sf, final, third_place: resetar nomes de times para placeholder
       // (a progressão do bracket pode ter propagado times errados)
