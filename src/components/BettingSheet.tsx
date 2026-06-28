@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Check, Calendar, Clock, HelpCircle, AlertCircle, Lock, Trophy, ListChecks, X, Timer } from "lucide-react";
 import { User, Match, Bet, Team } from "../types";
 import TeamFlag from "./TeamFlag";
+import KnockoutBracket from "./KnockoutBracket";
 
 interface BettingSheetProps {
   currentUser: User;
@@ -615,8 +616,19 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
             </div>
           )}
         </div>
+      ) : activeStage === "knockout" ? (
+        /* ── VIEW MATA-MATA: Bracket por fase ── */
+        <div ref={matchListRef} className="max-h-[600px] overflow-y-auto pr-1">
+          <KnockoutBracket
+            matches={filteredMatches}
+            userBets={userBets}
+            teams={teams}
+            nowMs={nowMs}
+            onOpenBet={handleOpenBetModal}
+          />
+        </div>
       ) : (
-        /* ── VIEW NORMAL (Todos os grupos / Mata-Mata) ── */
+        /* ── VIEW NORMAL (Todos os grupos) ── */
         <div ref={matchListRef} className="space-y-3 max-h-[500px] overflow-y-auto pr-1">
           {filteredMatches.map(match => renderMatchCard(match))}
         </div>
