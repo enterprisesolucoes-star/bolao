@@ -1501,14 +1501,18 @@ async function syncScheduleFromESPN(onlyDates?: string[]) {
     for (const em of espnMatches) {
       const idx = db.matches.findIndex(m => m.id === em.id);
       if (idx >= 0) {
-        // Atualiza campos dinâmicos; preserva group existente se o novo sync não trouxer um
+        // Atualiza horário e grupo sempre
         db.matches[idx].time = em.time;
-        db.matches[idx].finished = em.finished;
-        db.matches[idx].homeScore = em.homeScore;
-        db.matches[idx].awayScore = em.awayScore;
-        db.matches[idx].winner = em.winner;
-        if (em.finished) db.matches[idx].isLive = undefined; // limpa flag de ao vivo ao finalizar
         if (em.group) db.matches[idx].group = em.group;
+        // Só atualiza placar/resultado/status se ESPN confirmar finalizado
+        // OU se o jogo ainda não estiver finalizado no banco — evita resetar correções manuais
+        if (em.finished || !db.matches[idx].finished) {
+          db.matches[idx].finished = em.finished;
+          db.matches[idx].homeScore = em.homeScore;
+          db.matches[idx].awayScore = em.awayScore;
+          db.matches[idx].winner = em.winner;
+          if (em.finished) db.matches[idx].isLive = undefined;
+        }
       } else {
         db.matches.push(em);
       }
