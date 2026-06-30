@@ -116,15 +116,15 @@ const INITIAL_MATCHES: Match[] = [
   { id: "m20", homeTeam: "Alemanha", awayTeam: "Nova Zelândia", date: "2026-06-21", group: "J", stage: "group", finished: false },
 
   // 16-Avos de Final — 16 jogos (calendário oficial Copa 2026)
-  // 28/Jun
-  { id: "ko_r32_1",  homeTeam: "África do Sul",           awayTeam: "Canadá",                     date: "2026-06-28", time: "16:00", stage: "r32", finished: false },
-  // 29/Jun
-  { id: "ko_r32_2",  homeTeam: "Brasil",                  awayTeam: "Japão",                      date: "2026-06-29", time: "14:00", stage: "r32", finished: false },
-  { id: "ko_r32_3",  homeTeam: "Alemanha",                awayTeam: "Paraguai",                   date: "2026-06-29", time: "17:30", stage: "r32", finished: false },
-  { id: "ko_r32_4",  homeTeam: "Holanda",                 awayTeam: "Marrocos",                   date: "2026-06-29", time: "22:00", stage: "r32", finished: false },
-  // 30/Jun
-  { id: "ko_r32_5",  homeTeam: "Costa do Marfim",         awayTeam: "Noruega",                    date: "2026-06-30", time: "14:00", stage: "r32", finished: false },
-  { id: "ko_r32_6",  homeTeam: "França",                  awayTeam: "Suécia",                     date: "2026-06-30", time: "18:00", stage: "r32", finished: false },
+  // 28/Jun — RESULTADO REAL: Canadá 1×0 África do Sul
+  { id: "ko_r32_1",  homeTeam: "África do Sul",           awayTeam: "Canadá",                     date: "2026-06-28", time: "16:00", stage: "r32", finished: true,  homeScore: 0, awayScore: 1, winner: "away" },
+  // 29/Jun — RESULTADOS REAIS
+  { id: "ko_r32_2",  homeTeam: "Brasil",                  awayTeam: "Japão",                      date: "2026-06-29", time: "14:00", stage: "r32", finished: true,  homeScore: 2, awayScore: 1, winner: "home" },
+  { id: "ko_r32_3",  homeTeam: "Alemanha",                awayTeam: "Paraguai",                   date: "2026-06-29", time: "17:30", stage: "r32", finished: true,  homeScore: 1, awayScore: 1, winner: "home" }, // 4-3 pênaltis
+  { id: "ko_r32_4",  homeTeam: "Holanda",                 awayTeam: "Marrocos",                   date: "2026-06-29", time: "22:00", stage: "r32", finished: true,  homeScore: 1, awayScore: 1, winner: "home" }, // 3-2 pênaltis
+  // 30/Jun — RESULTADOS REAIS
+  { id: "ko_r32_5",  homeTeam: "Costa do Marfim",         awayTeam: "Noruega",                    date: "2026-06-30", time: "14:00", stage: "r32", finished: true,  homeScore: 1, awayScore: 2, winner: "away" },
+  { id: "ko_r32_6",  homeTeam: "França",                  awayTeam: "Suécia",                     date: "2026-06-30", time: "18:00", stage: "r32", finished: true,  homeScore: 3, awayScore: 0, winner: "home" },
   { id: "ko_r32_7",  homeTeam: "México",                  awayTeam: "Equador",                    date: "2026-06-30", time: "22:00", stage: "r32", finished: false },
   // 1/Jul
   { id: "ko_r32_8",  homeTeam: "Inglaterra",              awayTeam: "RD Congo",                   date: "2026-07-01", time: "13:00", stage: "r32", finished: false },
@@ -428,15 +428,23 @@ function mergeNewMatches() {
     if (!dest) continue;
 
     if (src.stage === "r32") {
-      // Reset incondicional: garante times, data, hora e placar corretos para todos os 16-avos
+      // Atualiza times, data e hora sempre
       dest.homeTeam = src.homeTeam;
       dest.awayTeam = src.awayTeam;
       dest.date = src.date;
       if (src.time) dest.time = src.time;
-      dest.finished = false;
-      dest.homeScore = undefined;
-      dest.awayScore = undefined;
-      dest.winner = undefined;
+      if (src.finished && src.homeScore !== undefined && src.awayScore !== undefined) {
+        // Aplica resultado real definido em INITIAL_MATCHES
+        dest.finished = true;
+        dest.homeScore = src.homeScore;
+        dest.awayScore = src.awayScore;
+        dest.winner = src.winner;
+      } else if (!dest.finished) {
+        // Só limpa se ainda não finalizado no banco
+        dest.homeScore = undefined;
+        dest.awayScore = undefined;
+        dest.winner = undefined;
+      }
       changed = true;
     } else {
       // r16, qf, sf, final, third_place: resetar nomes de times para placeholder
@@ -452,7 +460,10 @@ function mergeNewMatches() {
     }
   }
 
-  if (changed) saveDatabase();
+  if (changed) {
+    recalculateAllScores();
+    saveDatabase();
+  }
 }
 mergeNewMatches();
 
