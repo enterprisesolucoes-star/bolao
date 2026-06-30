@@ -120,8 +120,8 @@ const INITIAL_MATCHES: Match[] = [
   { id: "ko_r32_1",  homeTeam: "África do Sul",           awayTeam: "Canadá",                     date: "2026-06-28", time: "16:00", stage: "r32", finished: true,  homeScore: 0, awayScore: 1, winner: "away" },
   // 29/Jun — RESULTADOS REAIS
   { id: "ko_r32_2",  homeTeam: "Brasil",                  awayTeam: "Japão",                      date: "2026-06-29", time: "14:00", stage: "r32", finished: true,  homeScore: 2, awayScore: 1, winner: "home" },
-  { id: "ko_r32_3",  homeTeam: "Alemanha",                awayTeam: "Paraguai",                   date: "2026-06-29", time: "17:30", stage: "r32", finished: true,  homeScore: 1, awayScore: 1, winner: "home" }, // 4-3 pênaltis
-  { id: "ko_r32_4",  homeTeam: "Holanda",                 awayTeam: "Marrocos",                   date: "2026-06-29", time: "22:00", stage: "r32", finished: true,  homeScore: 1, awayScore: 1, winner: "home" }, // 3-2 pênaltis
+  { id: "ko_r32_3",  homeTeam: "Alemanha",                awayTeam: "Paraguai",                   date: "2026-06-29", time: "17:30", stage: "r32", finished: true,  homeScore: 1, awayScore: 1, winner: "away" }, // Paraguai vence 4-3 nos pênaltis
+  { id: "ko_r32_4",  homeTeam: "Holanda",                 awayTeam: "Marrocos",                   date: "2026-06-29", time: "22:00", stage: "r32", finished: true,  homeScore: 1, awayScore: 1, winner: "away" }, // Marrocos vence 3-2 nos pênaltis
   // 30/Jun — RESULTADOS REAIS
   { id: "ko_r32_5",  homeTeam: "Costa do Marfim",         awayTeam: "Noruega",                    date: "2026-06-30", time: "14:00", stage: "r32", finished: true,  homeScore: 1, awayScore: 2, winner: "away" },
   { id: "ko_r32_6",  homeTeam: "França",                  awayTeam: "Suécia",                     date: "2026-06-30", time: "18:00", stage: "r32", finished: true,  homeScore: 3, awayScore: 0, winner: "home" },
@@ -888,12 +888,16 @@ Verifique o extrato da sua conta bancária associada à chave Pix heliomaralves@
 
     const hs = Number(homeScore);
     const as = Number(awayScore);
+    const manualWinner: string | undefined = req.body.winner;
 
     match.homeScore = hs;
     match.awayScore = as;
     match.finished = true;
-    
-    if (hs > as) {
+    match.isLive = undefined;
+
+    if (manualWinner && ["home","away","draw"].includes(manualWinner)) {
+      match.winner = manualWinner;
+    } else if (hs > as) {
       match.winner = "home";
     } else if (as > hs) {
       match.winner = "away";
@@ -1397,7 +1401,14 @@ async function syncScheduleFromESPN(onlyDates?: string[]) {
           if (finished && hScore !== undefined && aScore !== undefined) {
             if (hScore > aScore) winner = "home";
             else if (aScore > hScore) winner = "away";
-            else winner = "draw";
+            else {
+              // Jogo empatado no tempo regulamentar — verificar pênaltis (knockout)
+              const hShootout = parseInt(home.shootoutScore ?? "0");
+              const aShootout = parseInt(away.shootoutScore ?? "0");
+              if (hShootout > aShootout) winner = "home";
+              else if (aShootout > hShootout) winner = "away";
+              else winner = "draw"; // empate válido (fase de grupos)
+            }
           }
 
           espnMatches.push({
@@ -1496,6 +1507,7 @@ async function syncScheduleFromESPN(onlyDates?: string[]) {
         db.matches[idx].homeScore = em.homeScore;
         db.matches[idx].awayScore = em.awayScore;
         db.matches[idx].winner = em.winner;
+        if (em.finished) db.matches[idx].isLive = undefined; // limpa flag de ao vivo ao finalizar
         if (em.group) db.matches[idx].group = em.group;
       } else {
         db.matches.push(em);
