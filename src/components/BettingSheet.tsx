@@ -142,14 +142,17 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
     }
   };
 
-  // Sincronização inteligente: Se digitar placar numerico, define automaticamente o vencedor para poupar esforço
+  const isKnockout = selectedMatch ? selectedMatch.stage !== "group" : false;
+
+  // Auto-define vencedor pelo placar, exceto em mata-mata com empate (pênaltis)
   const updateWinnerByScore = (home: string, away: string) => {
     if (home !== "" && away !== "") {
       const h = Number(home);
       const a = Number(away);
       if (h > a) setPredictionWinner("home");
       else if (a > h) setPredictionWinner("away");
-      else setPredictionWinner("draw");
+      else if (!isKnockout) setPredictionWinner("draw");
+      // No mata-mata com empate no placar, o usuário escolhe quem vence nos pênaltis
     }
   };
 
@@ -179,11 +182,15 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
       const h = Number(predictionHomeScore);
       const a = Number(predictionAwayScore);
       const impliedWinner = h > a ? "home" : a > h ? "away" : "draw";
-      if (impliedWinner !== predictionWinner) {
-        const impliedName = impliedWinner === "home" ? selectedMatch.homeTeam : impliedWinner === "away" ? selectedMatch.awayTeam : "Empate";
-        const selectedName = predictionWinner === "home" ? selectedMatch.homeTeam : predictionWinner === "away" ? selectedMatch.awayTeam : "Empate";
-        setErrorText(`Placar ${h}x${a} indica vitória de ${impliedName}, mas você selecionou ${selectedName}. Corrija o placar ou o vencedor.`);
-        return;
+      const isTied = h === a;
+      // No mata-mata com placar empatado, permitir qualquer vencedor (pênaltis)
+      if (!isTied || !isKnockout) {
+        if (impliedWinner !== predictionWinner) {
+          const impliedName = impliedWinner === "home" ? selectedMatch.homeTeam : impliedWinner === "away" ? selectedMatch.awayTeam : "Empate";
+          const selectedName = predictionWinner === "home" ? selectedMatch.homeTeam : predictionWinner === "away" ? selectedMatch.awayTeam : "Empate";
+          setErrorText(`Placar ${h}x${a} indica vitória de ${impliedName}, mas você selecionou ${selectedName}. Corrija o placar ou o vencedor.`);
+          return;
+        }
       }
     }
 
@@ -652,6 +659,12 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
 
             <p className="text-xs text-slate-400 text-center">Toque na bandeira para escolher o vencedor ou preencha o placar:</p>
 
+            {isKnockout && (
+              <p className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 text-center font-mono">
+                Eliminatória — em empate no placar, escolha quem vence nos pênaltis
+              </p>
+            )}
+
             {/* Seleção por bandeira */}
             <div className="flex items-center justify-around gap-2">
               <button
@@ -663,14 +676,16 @@ export default function BettingSheet({ currentUser, onBetPlaced, onBackToDashboa
                 {predictionWinner === "home" && <span className="text-[10px] text-emerald-400 font-bold">✓ Selecionado</span>}
               </button>
 
-              <button
-                onClick={() => setPredictionWinner("draw")}
-                className={`flex flex-col items-center gap-2 px-3 py-4 rounded-xl border-2 transition-all cursor-pointer ${predictionWinner === "draw" ? "border-emerald-500 bg-emerald-500/10" : "border-slate-800 bg-slate-950/40 hover:border-slate-600"}`}
-              >
-                <span className="text-xl">🤝</span>
-                <span className="text-[10px] font-bold text-slate-400">Empate</span>
-                {predictionWinner === "draw" && <span className="text-[10px] text-emerald-400 font-bold">✓</span>}
-              </button>
+              {!isKnockout && (
+                <button
+                  onClick={() => setPredictionWinner("draw")}
+                  className={`flex flex-col items-center gap-2 px-3 py-4 rounded-xl border-2 transition-all cursor-pointer ${predictionWinner === "draw" ? "border-emerald-500 bg-emerald-500/10" : "border-slate-800 bg-slate-950/40 hover:border-slate-600"}`}
+                >
+                  <span className="text-xl">🤝</span>
+                  <span className="text-[10px] font-bold text-slate-400">Empate</span>
+                  {predictionWinner === "draw" && <span className="text-[10px] text-emerald-400 font-bold">✓</span>}
+                </button>
+              )}
 
               <button
                 onClick={() => setPredictionWinner("away")}

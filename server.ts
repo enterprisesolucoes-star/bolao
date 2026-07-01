@@ -333,21 +333,26 @@ function recalculateAllScores() {
       return;
     }
 
-    // Regra da Copa:
-    // Se ele acertar quem será o vencedor (vencedor obrigatório) e placar original
-    // acertar os 2 (vencedor + placar exato) = 100 pontos.
-    // acertar apenas o vencedor (vencedor correto mas placar diferente) = 50 pontos.
-    // errar o vencedor ou não palpitar = 0 pontos.
     const isWinnerCorrect = bet.winner === match.winner;
-    const isHomeScoreCorrect = bet.homeScore === match.homeScore;
-    const isAwayScoreCorrect = bet.awayScore === match.awayScore;
+    const isExactScore = bet.homeScore === match.homeScore && bet.awayScore === match.awayScore;
 
-    if (isWinnerCorrect) {
-      if (isHomeScoreCorrect && isAwayScoreCorrect) {
+    // Jogo decidido nos pênaltis: placar empatado na prorrogação + winner ≠ "draw"
+    // Neste caso, acertar o placar exato (empate no tempo normal) vale 100 pts,
+    // independentemente de quem o apostador elegeu como vencedor da disputa.
+    const isPenaltyDecided = match.stage !== "group" &&
+      match.homeScore === match.awayScore &&
+      (match.winner === "home" || match.winner === "away");
+
+    if (isPenaltyDecided) {
+      if (isExactScore) {
         bet.pointsEarned = 100;
-      } else {
+      } else if (isWinnerCorrect) {
         bet.pointsEarned = 50;
+      } else {
+        bet.pointsEarned = 0;
       }
+    } else if (isWinnerCorrect) {
+      bet.pointsEarned = isExactScore ? 100 : 50;
     } else {
       bet.pointsEarned = 0;
     }
@@ -1190,6 +1195,13 @@ Verifique o extrato da sua conta bancária associada à chave Pix heliomaralves@
         await new Promise(r => setTimeout(r, 8_000 + Math.random() * 7_000));
       }
     }
+  });
+
+  // Recalcular pontuações manualmente (admin)
+  app.post("/api/admin/recalculate", (_req, res) => {
+    recalculateAllScores();
+    saveDatabase();
+    res.json({ message: "Pontuações recalculadas com sucesso!", users: db.users.map(u => ({ id: u.id, name: u.name, points: u.points, exactScores: u.exactScores, correctWinners: u.correctWinners })) });
   });
 
   // Resetar a simulação ao estado inicial limpo de testes
