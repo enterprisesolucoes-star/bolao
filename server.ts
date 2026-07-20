@@ -369,6 +369,20 @@ function recalculateAllScores() {
     }
   });
 
+  // Bônus de 300 pontos para quem acertou a seleção campeã da Copa
+  const finalMatch = db.matches.find(m => m.stage === "final" && m.finished && m.winner && m.winner !== "draw");
+  if (finalMatch) {
+    const championName = finalMatch.winner === "home" ? finalMatch.homeTeam : finalMatch.awayTeam;
+    const championTeam = db.teams.find(t => t.name === championName);
+    if (championTeam) {
+      db.users.forEach(u => {
+        if (u.championPick === championTeam.id) {
+          u.points += 300;
+        }
+      });
+    }
+  }
+
   // Ordena os usuários de forma mais justa usando critérios de desempate oficiais:
   // 1. Total de Pontos (Descendente)
   // 2. Número de Placares Exatos / Cravadas (Descendente)
@@ -497,11 +511,21 @@ async function startServer() {
   // API Endpoints
   app.get("/api/dashboard", (req, res) => {
     const topPlayers = db.users.slice(0, 15);
+
+    const finalMatch = db.matches.find(m => m.stage === "final" && m.finished && m.winner && m.winner !== "draw");
+    const championTeam = finalMatch
+      ? db.teams.find(t => t.name === (finalMatch.winner === "home" ? finalMatch.homeTeam : finalMatch.awayTeam))
+      : undefined;
+    const winners = db.users.filter(u => !u.isAdmin).slice(0, 3);
+
     res.json({
       participantsCount: db.users.filter(u => !u.isAdmin).length,
       teamsCount: db.teams.length,
       topPlayers,
-      fifaRanking: db.teams.slice().sort((a, b) => a.fifaRanking - b.fifaRanking).slice(0, 10)
+      fifaRanking: db.teams.slice().sort((a, b) => a.fifaRanking - b.fifaRanking).slice(0, 10),
+      tournamentFinished: !!finalMatch,
+      champion: championTeam,
+      winners
     });
   });
 

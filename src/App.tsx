@@ -7,6 +7,7 @@ import Ranking from "./components/Ranking";
 import PixPayment from "./components/PixPayment";
 import ScoreboardOperator from "./components/ScoreboardOperator";
 import ChampionPick from "./components/ChampionPick";
+import WinnersModal from "./components/WinnersModal";
 import ReloadPrompt from "./components/ReloadPrompt";
 import { useStore } from "./store/useStore";
 import { LogOut, Calendar, Wallet, Trophy, LayoutDashboard, Users, BarChart2, Sparkles, Phone, Youtube } from "lucide-react";
@@ -26,6 +27,9 @@ export default function App() {
   const [rememberMe, setRememberMe] = useState(() => !!localStorage.getItem("bolao_saved_code"));
   const [formError, setFormError] = useState("");
   const [formSuccess, setFormSuccess] = useState("");
+
+  // Modal de vencedores do bolão, exibido após o login quando a Copa já foi encerrada
+  const [winnersInfo, setWinnersInfo] = useState<{ winners: { id: string; name: string; points: number }[]; champion?: { name: string; code?: string } } | null>(null);
 
   // Limpa mensagens ao fazer logout (user vira null)
   useEffect(() => {
@@ -132,6 +136,16 @@ export default function App() {
             setActiveTab("dashboard");
           }
         }, 800);
+
+        // Verifica se a Copa já terminou para exibir o pódio dos vencedores
+        fetch("/api/dashboard")
+          .then(r => r.json())
+          .then(dash => {
+            if (dash.tournamentFinished && Array.isArray(dash.winners) && dash.winners.length > 0) {
+              setWinnersInfo({ winners: dash.winners, champion: dash.champion });
+            }
+          })
+          .catch(() => {});
       } else {
         setFormError(data.error || "Código inválido. Verifique o código enviado via WhatsApp.");
       }
@@ -150,6 +164,13 @@ export default function App() {
   return (
     <LayoutFrame userName={user?.name} userPoints={user?.points} onLogout={logout}>
       <ReloadPrompt />
+      {user && winnersInfo && (
+        <WinnersModal
+          winners={winnersInfo.winners}
+          champion={winnersInfo.champion}
+          onClose={() => setWinnersInfo(null)}
+        />
+      )}
       {/* SE USUÁRIO NÃO ESTIVER LOGADO (Tela de Boas-vindas, Login e Cadastro) */}
       {!user ? (
         <div className="flex-1 flex flex-col p-6 items-center justify-center space-y-8 select-none">
